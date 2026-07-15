@@ -1,0 +1,65 @@
+name: Lean Action CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
+permissions:
+  contents: read # Read access to repository contents
+  pages: write # Write access to GitHub Pages
+  id-token: write # Write access to ID tokens
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+      - name: Build standalone examples
+        run: |
+          lake build VKernel.Examples.Toggle VKernel.Examples.Executable VKernel.Examples.Refinement
+          lake build VKernel.Examples.BoundedCounter VKernel.Examples.BinaryLatch
+          lake build VKernel.Examples.Composition VKernel.Architecture VKernel.Analysis
+          lake build VKernel.Automation VKernel.Examples.Automation
+          lake build VKernel.Libraries VKernel.Examples.Libraries VKernel.Examples.Scheduling
+          lake build VKernel.CaseStudies.FreeRTOS VKernel.Tests.Documentation
+          lake build VKernel.CaseStudies.FileSystem VKernel.Examples.FileSystem
+          lake build VKernel.CaseStudies.FileSystem.Integration VKernel.Examples.FileSystemIntegration
+          lake build VKernel.Libraries.Profiles VKernel.Examples.ArchitectureProfiles
+          lake build VKernel.Examples.Onboarding
+          lake build VKernel.Tests.ReleaseAudit
+          lake build VKernel.Tests.AxiomAudit
+          lake build VKernel.Example VKernel.MutexExample VKernel.Legacy
+      - name: Reject proof placeholders
+        run: |
+          if grep -R -n -E '\b(sorry|admit)\b' VKernel --include='*.lean'; then
+            exit 1
+          fi
+      - name: Enforce core dependency direction
+        run: |
+          if grep -R -n '^import VKernel\.' VKernel/Core VKernel/Core.lean | grep -v 'import VKernel\.Core'; then
+            exit 1
+          fi
+      - name: Enforce standalone module boundary
+        run: |
+          if grep -R -n '^import VKernel\.\(Libraries\|Architecture\|CaseStudies\)' VKernel/Module VKernel/Module.lean; then
+            exit 1
+          fi
+      - name: Enforce optional-layer dependency boundaries
+        run: |
+          if grep -R -n '^import VKernel\.Libraries' VKernel/Core VKernel/Core.lean VKernel/Module VKernel/Module.lean; then
+            exit 1
+          fi
+          if grep -R -n -E '^import VKernel\.(Basic|Kernel|Mutex|Legacy)' VKernel/Libraries VKernel/CaseStudies --include='*.lean'; then
+            exit 1
+          fi
+          if grep -R -n '^import VKernel\.CaseStudies\.FileSystem\.Integration' \
+              VKernel/CaseStudies/FileSystem/Storage.lean \
+              VKernel/CaseStudies/FileSystem/InMemory.lean \
+              VKernel/CaseStudies/FileSystem/Model.lean; then
+            exit 1
+          fi
+      - uses: leanprover-community/docgen-action@v1
