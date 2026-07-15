@@ -123,7 +123,7 @@ specific module, theorem, test, or document.
 | Allocator separation | `allocator_updates_are_separated` |
 | Invalid-model trace | `invalid_scheduler_has_readable_counterexample` |
 | Interactive missing context | `interactive_priority_bound` |
-| Documentation integration | `VKernel.Tests.Documentation` |
+| Documentation integration | `VKernel.Tests.Documentation`, including the installation tutorial's `Examples.FirstProof` |
 
 ## M7 evidence
 

@@ -35,8 +35,8 @@ lake build
 
 ## Documentation
 
-Start with the [installation and project setup tutorial](docs/tutorials/00-installation-and-first-proof.md),
-then follow the numbered tutorials through transitions, execution, protocols,
+Start with the [tutorial learning path](docs/tutorials/README.md), then follow
+the numbered tutorials through installation, transitions, execution, protocols,
 automation, and scheduling. The principal references are:
 
 - [stable API](docs/reference/stable-api.md) and [terminology](docs/reference/terminology.md);

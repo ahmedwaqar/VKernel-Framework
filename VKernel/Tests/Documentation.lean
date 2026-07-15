@@ -1,4 +1,5 @@
 import VKernel.Examples.Toggle
+import VKernel.Examples.FirstProof
 import VKernel.Examples.BoundedCounter
 import VKernel.Examples.BinaryLatch
 import VKernel.Examples.Composition
